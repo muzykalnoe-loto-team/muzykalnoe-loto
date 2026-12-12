@@ -5,6 +5,7 @@ import tempfile
 from scripts import paths
 from scripts.barrel_kinds import bank_index, check_kinds, resolve_files
 from scripts.build_presentation import assemble_presentation
+from scripts.export_selection import SEND_LIST_NAME, export_send_list
 from scripts.generate_blanks import generate_blanks
 from scripts.nominations import choose_nominations, load_history, record_game
 from scripts.song_bank import load_song_bank
@@ -82,6 +83,7 @@ def run_pipeline(
             apply_nominations(prs, chosen, theme)
     assemble_presentation(presentation_template, archive_folder, resolve_files(barrels, index), presentation_path,
                           finish=finish)
+    export_send_list(songs_in_order, os.path.join(output_dir, SEND_LIST_NAME))
 
     warnings = [size_warning(presentation_path)]
     if chosen is not None:

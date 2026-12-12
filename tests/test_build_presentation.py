@@ -66,3 +66,27 @@ def test_assemble_mixed_game_puts_old_slide_on_third_barrel(tmp_path):
     photo = next(p for p in slide.placeholders if p.placeholder_format.type == PP_PLACEHOLDER.PICTURE)
     assert photo.__class__.__name__ == "PlaceholderPicture"
     assert video in _shape_names(Presentation(str(output)), 16)
+
+
+@pytest.mark.integration
+def test_assemble_starts_song_before_words(tmp_path):
+    import win32com.client as win32
+    from scripts.song_animation import check_song_animation
+
+    # У «Часиков» исходно сначала появляется текст, у «Зима-холода» в начале стоит пауза.
+    barrels = [
+        {"number": 23, "song": "Валерия - Часики", "kind": "video"},
+        {"number": 68, "song": "Катя Лель - Мой мармеладный", "kind": "video"},
+        {"number": 2, "song": "Андрей Губин - Зима-холода", "kind": "video"},
+    ]
+    output = tmp_path / "animation.pptx"
+    assemble_presentation(TEMPLATE, ARCHIVE, barrels, str(output))
+    app = win32.Dispatch("PowerPoint.Application")
+    prs = app.Presentations.Open(str(output), ReadOnly=True, WithWindow=False)
+    try:
+        for barrel in barrels:
+            check_song_animation(prs.Slides(barrel["number"] + 15))
+    finally:
+        prs.Close()
+        if app.Presentations.Count == 0:
+            app.Quit()

@@ -60,7 +60,7 @@ description: Собрать игру «Музыкальное лото» по б
    оператора вписать `YANDEX_DISK_TOKEN` в `.env`):
    ```python
    from scripts.yandex_disk import upload_event
-   url = upload_event(folder, ["Список песен.xlsx", "Бланки.xlsm", "Презентация.pptx"])
+   url = upload_event(folder, ["Список песен.xlsx", "Список песен на отправку.xlsx", "Бланки.xlsm", "Презентация.pptx"])
    ```
 4. На сайт: `files_url` = `url`, `stages.blanks` и `stages.presentation` = `review`, `request`
    удалить, `claude_note` — номинации по раундам (названиями из `result["nominations"]`),

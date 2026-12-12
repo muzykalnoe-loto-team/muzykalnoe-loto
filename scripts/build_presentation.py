@@ -7,6 +7,7 @@ from pptx import Presentation
 from scripts import paths
 from scripts.old_slot import fill_old_slot, insert_photos
 from scripts.ppt_paste import insert_song_slide
+from scripts.song_animation import ensure_song_animation
 from scripts.song_names import split_raw
 from scripts.template_slots import find_slide_index_by_barrel_number
 
@@ -52,6 +53,10 @@ def assemble_presentation(
                     fill_old_slot(ppt_app, template_prs, slot[barrel["number"]], song_file, title, artist)
                 else:
                     insert_song_slide(ppt_app, template_prs, song_file, slot[barrel["number"]])
+                try:
+                    ensure_song_animation(template_prs.Slides(slot[barrel["number"]]))
+                except Exception as error:
+                    raise RuntimeError(f"Бочонок {barrel['number']} — {barrel['song']}: {error}") from error
             # доделки в уже открытой игре (номинации) — чтобы не открывать почти 1 ГБ второй раз
             if finish is not None:
                 finish(template_prs)

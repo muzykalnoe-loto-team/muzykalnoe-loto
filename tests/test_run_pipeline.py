@@ -7,7 +7,7 @@ import pytest
 from pptx import Presentation
 
 from scripts import paths
-from scripts.export_selection import export_selection
+from scripts.export_selection import SEND_LIST_NAME, export_selection
 from scripts.run_pipeline import run_pipeline
 
 # 60 видео и 30 старых слайдов (бочонки 3, 6 … 90)
@@ -29,6 +29,10 @@ def test_run_pipeline_produces_both_files(tmp_path):
     wb = openpyxl.load_workbook(blanks, data_only=True)
     with open(SELECTION, encoding="utf-8") as f:
         barrels = json.load(f)["barrels"]
+    send_list = openpyxl.load_workbook(tmp_path / SEND_LIST_NAME, data_only=True)
+    assert send_list.sheetnames == ["Песни"]
+    assert list(send_list.active.values) == [(b["song"],) for b in barrels]
+    send_list.close()
     # в шаблон бланков ушли все 90 песен по порядку бочонков
     assert wb["Список"]["B2"].value == barrels[0]["song"]
     assert wb["Список"]["E1"].value == 3 and wb["Список"]["E2"].value == 2
